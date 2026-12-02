@@ -1,0 +1,375 @@
+@import "tailwindcss";
+
+/* Class-based dark mode so Tailwind's `dark:` variant follows the theme
+   toggle (the `.dark` class on <html>) instead of only the OS setting —
+   the toggle is the authoritative control (see theme-toggle.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── shadcn/ui design tokens ─────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --shell-header-height: 5.625rem;
+  --background: 0 0% 100%;
+  --foreground: 240 10% 3.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 3.9%;
+  /* Theme color: light orange. */
+  --primary: 28 92% 54%;
+  --primary-foreground: 20 45% 12%;
+  --secondary: 240 4.8% 95.9%;
+  --secondary-foreground: 240 5.9% 10%;
+  --muted: 240 4.8% 95.9%;
+  --muted-foreground: 240 3.8% 46.1%;
+  --accent: 28 85% 94%;
+  --accent-foreground: 20 60% 22%;
+  /* Darker destructive so destructive-foreground (white) hits WCAG AA
+     4.5:1 in light mode. 0 72% 42% against white is ~6.0:1. */
+  --destructive: 0 72% 42%;
+  --destructive-foreground: 0 0% 98%;
+  --success: 142.1 76.2% 36.3%;
+  --success-foreground: 0 0% 98%;
+  --warning: 32 95% 44%;
+  --warning-foreground: 0 0% 98%;
+  --border: 240 5.9% 90%;
+  --input: 240 5.9% 90%;
+  --ring: 28 92% 54%;
+  --radius: 0.5rem;
+  /* Slightly translucent even in light mode so the ambient glow behind
+     it (see "body" below) reads as glass rather than a flat panel. */
+  --alpha-card: 0.92;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --shell-header-height: 3.5rem;
+  }
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  /* Slightly lighter than --background so translucent glass panels
+     (see --alpha-card) still read as elevated surfaces over the
+     ambient glows. */
+  --card: 240 9% 6%;
+  /* --alpha-card below makes card surfaces translucent; the matching
+     backdrop blur lives on `.dark .bg-card` further down. */
+  --alpha-card: 0.72;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 10% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  /* Theme color: light orange, lifted slightly for legibility on dark bg. */
+  --primary: 28 90% 58%;
+  --primary-foreground: 20 45% 10%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --accent: 28 45% 20%;
+  --accent-foreground: 28 90% 88%;
+  /* Lighter destructive in dark mode so destructive-foreground (white)
+     hits WCAG AA 4.5:1. The old 0 62.8% 30.6% against white is
+     ~5.0:1, but the badge foreground in the previous token was using
+     --destructive-foreground (white) which is below AA on the new
+     light-mode `--destructive` 0 84.2% 60.2% (~3.6:1). Lift the
+     destructive lightness in dark mode and use a dark
+     destructive-foreground so the destructive Badge passes AA in
+     both themes. */
+  --destructive: 0 72% 52%;
+  --destructive-foreground: 0 0% 10%;
+  --success: 142.1 70.6% 45.3%;
+  --success-foreground: 144.9 80.4% 10%;
+  --warning: 32 95% 50%;
+  --warning-foreground: 20 14.3% 4.1%;
+  /* Lifted from 15.9% so glass panel edges stay visible against the
+     ambient glows behind them. */
+  --border: 240 5% 18%;
+  --input: 240 5% 18%;
+  --ring: 28 90% 58%;
+}
+
+/* ─── Tailwind v4 theme mapping ───────────────────────────────────── */
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  /* / var(--alpha-card, 1) lets dark mode dial the card surface down to
+     translucent glass while light mode stays fully opaque. */
+  --color-card: hsl(var(--card) / var(--alpha-card, 1));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+/* Native browser page transitions (Chromium) — a no-op elsewhere. */
+@view-transition {
+  navigation: auto;
+}
+
+/* ─── Base styles ─────────────────────────────────────────────────── */
+* {
+  border-color: hsl(var(--border));
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  /* Stylistic set + tabular numerals so run timers and counters don't
+     jitter in width as digits change. */
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+  text-rendering: optimizeLegibility;
+}
+
+/* Smooth, consistent motion on every interactive surface by default so
+   individual components don't need to remember a transition utility.
+   Kept to color/background/border/shadow/transform — never layout
+   properties — so it can't introduce jank. */
+@media (prefers-reduced-motion: no-preference) {
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role="switch"],
+  [role="tab"] {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Ambience: soft glows behind translucent UI, both themes ───────
+   The app shell paints no background of its own, so these gradients
+   show through every translucent surface (top bar, sidebar, cards).
+   Fixed attachment keeps the glows stationary while the page scrolls,
+   which is what sells the glass effect. */
+body {
+  background-attachment: fixed;
+  background-image:
+    radial-gradient(52rem 34rem at 12% -8%, hsl(255 70% 60% / 0.05), transparent 65%),
+    radial-gradient(46rem 30rem at 105% 12%, hsl(190 80% 50% / 0.04), transparent 60%),
+    radial-gradient(60rem 42rem at 50% 118%, hsl(285 70% 55% / 0.04), transparent 65%);
+}
+
+.dark body {
+  background-image:
+    radial-gradient(52rem 34rem at 12% -8%, hsl(255 85% 60% / 0.10), transparent 65%),
+    radial-gradient(46rem 30rem at 105% 12%, hsl(190 90% 45% / 0.08), transparent 60%),
+    radial-gradient(60rem 42rem at 50% 118%, hsl(285 80% 55% / 0.07), transparent 65%);
+}
+
+/* Card surfaces are translucent (--alpha-card); blur whatever is behind
+   them so overlaid content stays legible. Scoped to the `.bg-card`
+   utility so every card-like surface — Card, the help dialog panel,
+   page-level summaries — picks this up without each component
+   remembering to add backdrop-blur. */
+.bg-card {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  outline-color: hsl(var(--ring));
+}
+
+/* Page titles get their own weight/tracking so they read as a clear
+   top-level heading instead of blending with card titles below them. */
+h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Translucent glass cards in dark mode wash out a thin focus ring, so
+   widen the offset and add a soft glow behind it to keep keyboard focus
+   visible against the ambient background glows. */
+.dark :focus-visible {
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px hsl(var(--ring) / 0.25);
+}
+
+/* ─── Expand panel animation ──────────────────────────────────────── */
+@keyframes expand-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-expand-down {
+  animation: expand-down 0.18s ease-out;
+}
+
+/* ─── Page/panel fade-in ──────────────────────────────────────────── */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in-up 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Shimmer skeleton — replaces flat animate-pulse placeholders ── */
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.skeleton {
+  background-image: linear-gradient(100deg,
+      hsl(var(--muted)) 40%,
+      hsl(var(--muted-foreground) / 0.15) 50%,
+      hsl(var(--muted)) 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background-image: none;
+    background-color: hsl(var(--muted));
+  }
+}
+
+/* ─── Staggered grid entrance — apply `.stagger` to a grid/list container
+   so its children fade/slide in one after another instead of all at once.
+   Covers up to 16 items; anything beyond that just uses the last delay. */
+.stagger>* {
+  animation: fade-in-up 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stagger>*:nth-child(n+1) {
+    animation-delay: 0ms;
+  }
+
+  .stagger>*:nth-child(n+2) {
+    animation-delay: 30ms;
+  }
+
+  .stagger>*:nth-child(n+3) {
+    animation-delay: 60ms;
+  }
+
+  .stagger>*:nth-child(n+4) {
+    animation-delay: 90ms;
+  }
+
+  .stagger>*:nth-child(n+5) {
+    animation-delay: 120ms;
+  }
+
+  .stagger>*:nth-child(n+6) {
+    animation-delay: 150ms;
+  }
+
+  .stagger>*:nth-child(n+7) {
+    animation-delay: 180ms;
+  }
+
+  .stagger>*:nth-child(n+8) {
+    animation-delay: 210ms;
+  }
+
+  .stagger>*:nth-child(n+9) {
+    animation-delay: 240ms;
+  }
+
+  .stagger>*:nth-child(n+10) {
+    animation-delay: 270ms;
+  }
+
+  .stagger>*:nth-child(n+12) {
+    animation-delay: 300ms;
+  }
+
+  .stagger>*:nth-child(n+16) {
+    animation-delay: 330ms;
+  }
+}
+
+/* ─── Card hover lift — a soft rise + deeper shadow on hover, applied via
+   Card's own className so it stays opt-in for non-interactive cards
+   (pass hoverLift={false} or omit the class where a card is static). */
+.card-hover {
+  transition-property: transform, box-shadow, background-color, border-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -12px hsl(var(--foreground) / 0.18);
+}
+
+.dark .card-hover:hover {
+  box-shadow: 0 16px 32px -14px hsl(0 0% 0% / 0.55);
+}
