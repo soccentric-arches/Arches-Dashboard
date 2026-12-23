@@ -30,7 +30,7 @@ const THEME_BOOTSTRAP = `(function(){try{var m=localStorage.getItem(${JSON.strin
 
 export const metadata: Metadata = {
   title: `${PLATFORM_NAME} IV&V Console`,
-  description: "Operator console for SiliconCentric IV&V validation runs",
+  description: "Operator console for SOCCENTRIC IV&V validation runs",
 };
 
 export default function RootLayout({
